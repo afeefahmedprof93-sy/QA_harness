@@ -38,9 +38,10 @@ This workbook is the single source of truth for:
 10. Set each test row `Approval Status` to `Pending Review`.
 11. Set every new test case `Run Status` to `Not Run`.
 12. Set automation status to `Not Automated`, `Planned`, or `Automated` only when justified.
-13. Validate the tracker when practical:
+13. Validate the tracker:
     `node qa-agent-system/scripts/validate-tracker.mjs qa-agent-system/output/REQ-ID/REQ-ID-QA-Tracker.xlsx`
-14. Stop and ask for approval.
+14. If validation cannot run, record a blocker in `REQ-ID-findings.md`; do not treat validation as passed.
+15. Stop and ask for approval.
 
 ## Required Tracker Metadata
 

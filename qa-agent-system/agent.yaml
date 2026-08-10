@@ -36,7 +36,7 @@ artifact_contract:
   automation: qa-agent-system/automation-repo/
 
 gates:
-  approval_source: Excel tracker Approval Status or explicit user approval
+  approval_source: row-level Excel tracker Approval Status; chat approval must be written to selected rows before execution
   require_test_case_approval_before_execution: true
   require_test_case_approval_before_automation: true
   require_requirement_review_loop: true
@@ -53,7 +53,7 @@ automation_reference:
   language: TypeScript
   architecture: Page Object Model
   shared_repo: qa-agent-system/automation-repo/
-  branch_scope: qa-agent-system/automation-repo/ only
+  branch_scope: parent repository branch with changes limited to qa-agent-system/automation-repo/ plus required tracker/findings updates
   branch_format: codex/REQ-ID-automation
   quality_command: npm run quality
   tracker_validation_command: node qa-agent-system/scripts/validate-tracker.mjs qa-agent-system/output/REQ-ID/REQ-ID-QA-Tracker.xlsx

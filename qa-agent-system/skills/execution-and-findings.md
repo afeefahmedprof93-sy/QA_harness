@@ -14,12 +14,12 @@ Execute approved tests, update the same Excel tracker, and record findings in on
 ## Entry Criteria
 
 - The tracker exists.
-- The tracker `Approval Status` is `Approved`, at least one test row has `Approval Status = Approved`, or the user explicitly approved the test cases in chat.
+- At least one test row has `Approval Status = Approved`, or the user explicitly approved the test cases in chat and that approval can be recorded in the relevant rows.
 - Approved test cases are present in the `Test Cases` sheet.
 
 ## Required Actions
 
-1. If the user approved in chat, update the tracker `Approval Status` and each selected test row `Approval Status` to `Approved`.
+1. If the user approved in chat, update each selected test row `Approval Status` to `Approved`; set workbook `Approval Status` to `Approved` only when all rows are approved.
 2. Execute only approved tests unless the user explicitly asks to execute all tests.
 3. Update each test row:
    - `Actual Result`

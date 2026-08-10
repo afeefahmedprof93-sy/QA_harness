@@ -121,18 +121,24 @@ export class ProductsPage extends BasePage {
 
   async assertProductCardsHaveCoreContent(): Promise<void> {
     await expect(this.productsList.first()).toBeVisible();
-    const firstProduct = this.productsList.first();
-    await expect(firstProduct.locator('img').first()).toBeVisible();
-    await expect(firstProduct.locator('.productinfo h2').first()).toContainText(/Rs\./);
-    await expect(firstProduct.locator('.productinfo p').first()).not.toHaveText('');
-    await expect(firstProduct.locator('a.add-to-cart').first()).toBeVisible();
+    const productCount = await this.productsList.count();
+
+    for (let index = 0; index < productCount; index += 1) {
+      const product = this.productsList.nth(index);
+      await expect(product.locator('img').first()).toBeVisible();
+      await expect(product.locator('.productinfo h2').first()).toContainText(/Rs\./);
+      await expect(product.locator('.productinfo p').first()).not.toHaveText('');
+      await expect(product.locator('a.add-to-cart').first()).toBeVisible();
+    }
+
     await expect(this.firstViewProductLink).toBeVisible();
   }
 
   async assertSearchResultsRelevant(term: string): Promise<void> {
     await expect(this.productsList.first()).toBeVisible();
     const names = (await this.getVisibleProductNames()).map((name) => name.toLowerCase());
-    expect(names.some((name) => name.includes(term.toLowerCase()))).toBeTruthy();
+    const normalizedTerm = term.toLowerCase();
+    expect(names.every((name) => name.includes(normalizedTerm))).toBeTruthy();
   }
 
   async assertNoVisibleSearchResults(): Promise<void> {

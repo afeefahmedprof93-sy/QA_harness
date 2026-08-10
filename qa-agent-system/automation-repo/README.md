@@ -7,13 +7,13 @@ This is the shared automation repo for Senior QA Agent regression scripts.
 For each requirement:
 
 ```bash
-cd /Users/afeefahmed/Documents/MCP_practice/qa-agent-system/automation-repo
+cd qa-agent-system/automation-repo
 git checkout main
 git pull
 git checkout -b codex/REQ-ID-automation
 ```
 
-The requirement branch is scoped to this nested automation repo only. Do not create the automation branch from the parent QA system folder.
+This directory is part of the parent repository. Create the branch while working from this directory, then keep changes limited to automation files plus required tracker/findings updates.
 
 Add or update tests in this repo, then run:
 
@@ -28,7 +28,7 @@ npm run test
 
 - Local dependency check
 - TypeScript validation
-- Dependency-free automation lint checks
+- Repo lint, ESLint, and Prettier format checks
 - Playwright test discovery through `playwright test --list`
 
 Run migrated requirement suites individually:

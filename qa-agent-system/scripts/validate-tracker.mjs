@@ -33,6 +33,8 @@ loadSheet('Lists');
 const overviewFields = fieldsFromOverview(overview);
 const requirementId = overviewFields.get('Requirement ID') ?? '';
 const approvalStatus = overviewFields.get('Approval Status') ?? '';
+const executionStatus = overviewFields.get('Execution Status') ?? '';
+const automationOverviewStatus = overviewFields.get('Automation Status') ?? '';
 const findingsFile = overviewFields.get('Findings File') ?? '';
 
 requireValue('Overview.Requirement ID', requirementId);
@@ -40,16 +42,24 @@ requireValue('Overview.Requirement Title', overviewFields.get('Requirement Title
 requireValue('Overview.Target Environment', overviewFields.get('Target Environment'));
 requireValue('Overview.Requirement', overviewFields.get('Requirement'));
 requireValue('Overview.Approval Status', approvalStatus);
-requireValue('Overview.Execution Status', overviewFields.get('Execution Status'));
-requireValue('Overview.Automation Status', overviewFields.get('Automation Status'));
+requireValue('Overview.Execution Status', executionStatus);
+requireValue('Overview.Automation Status', automationOverviewStatus);
 requireValue('Overview.Findings File', findingsFile);
 
 if (requirementId && !/^REQ-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{3}$/.test(requirementId)) {
   errors.push(`Overview.Requirement ID should look like REQ-MODULE-001, got: ${requirementId}`);
 }
 
-if (approvalStatus && !['Draft', 'Pending Review', 'Approved', 'Changes Requested', 'Executed'].includes(approvalStatus)) {
+if (approvalStatus && !['Draft', 'Pending Review', 'Approved', 'Changes Requested'].includes(approvalStatus)) {
   errors.push(`Overview.Approval Status has invalid value: ${approvalStatus}`);
+}
+
+if (executionStatus && !['Not Started', 'In Progress', 'Executed', 'Blocked'].includes(executionStatus)) {
+  errors.push(`Overview.Execution Status has invalid value: ${executionStatus}`);
+}
+
+if (automationOverviewStatus && !['Not Started', 'Not Automated', 'Planned', 'Automated', 'Verified', 'Blocked'].includes(automationOverviewStatus)) {
+  errors.push(`Overview.Automation Status has invalid value: ${automationOverviewStatus}`);
 }
 
 if (findingsFile) {
@@ -107,9 +117,11 @@ for (const [offset, row] of rows.entries()) {
   const expected = value(row, column.get('Expected Result'));
   const runStatus = value(row, column.get('Run Status'));
   const automationStatus = value(row, column.get('Automation Status'));
+  const automationResult = value(row, column.get('Automation Result'));
   const automationFile = value(row, column.get('Automation File'));
   const findingType = value(row, column.get('Finding Type'));
   const findingId = value(row, column.get('Finding ID'));
+  const actualResult = value(row, column.get('Actual Result'));
   const requirementTrace = value(row, column.get('Requirement Trace'));
 
   if (!testCaseId) {
@@ -149,6 +161,43 @@ for (const [offset, row] of rows.entries()) {
   }
   if (findingId && !/^(BUG|OBS|BLK|RISK)(?:-[A-Z0-9]+(?:-[A-Z0-9]+)*)?-\d{3}$/.test(findingId)) {
     errors.push(`Row ${rowNumber}: Finding ID should look like BUG-001, OBS-001, BUG-MODULE-001, or OBS-MODULE-001, got: ${findingId}`);
+  }
+
+  if (approvalStatus === 'Approved' && rowApproval !== 'Approved') {
+    errors.push(`Row ${rowNumber}: workbook approval is Approved, so every test row must also be Approved.`);
+  }
+  if (rowApproval !== 'Approved' && runStatus && runStatus !== 'Not Run') {
+    errors.push(`Row ${rowNumber}: only rows with Approval Status Approved may be executed.`);
+  }
+  if (runStatus === 'Not Run' && actualResult) {
+    errors.push(`Row ${rowNumber}: Actual Result should be blank when Run Status is Not Run.`);
+  }
+  if (['Pass', 'Fail', 'Blocked'].includes(runStatus) && !actualResult) {
+    errors.push(`Row ${rowNumber}: Actual Result is required when Run Status is ${runStatus}.`);
+  }
+  if (runStatus === 'Fail' && (findingType === 'None' || !findingType || !findingId)) {
+    errors.push(`Row ${rowNumber}: failed tests require a non-None Finding Type and Finding ID.`);
+  }
+  if (runStatus === 'Blocked' && (findingType !== 'Blocker' || !findingId)) {
+    errors.push(`Row ${rowNumber}: blocked tests require Finding Type Blocker and a Finding ID.`);
+  }
+  if (findingType === 'None' && findingId) {
+    errors.push(`Row ${rowNumber}: Finding ID must be blank when Finding Type is None.`);
+  }
+  if (findingId && !findingType) {
+    errors.push(`Row ${rowNumber}: Finding Type is required when Finding ID is present.`);
+  }
+  if (automationStatus === 'Verified' && (!automationFile || !automationResult || automationResult === 'Not Run' || automationResult === 'Blocked')) {
+    errors.push(`Row ${rowNumber}: verified automation requires an Automation File and successful Automation Result.`);
+  }
+  if (automationStatus === 'Automated' && !automationFile) {
+    errors.push(`Row ${rowNumber}: automated tests require an Automation File.`);
+  }
+  if (automationResult === 'Verified' && automationStatus !== 'Verified') {
+    errors.push(`Row ${rowNumber}: Automation Result Verified requires Automation Status Verified.`);
+  }
+  if (automationResult === 'Blocked' && !automationFile) {
+    errors.push(`Row ${rowNumber}: blocked automation results require an Automation File or blocker details in findings.`);
   }
   if (automationFile) {
     const automationPath = path.resolve(repoRoot, automationFile);

@@ -22,8 +22,8 @@ test.describe('REQ-PRODUCTS-001 - Products page', () => {
 
   test('TC-PRODUCTS-004 - valid search returns relevant products', async ({ productsPage }) => {
     await productsPage.open();
-    await productsPage.submitSearch('dress');
-    await productsPage.assertSearchResultsRelevant('dress');
+    await productsPage.submitSearch('jeans');
+    await productsPage.assertSearchResultsRelevant('jeans');
   });
 
   test('TC-PRODUCTS-005 - no-match search shows no unrelated product cards', async ({

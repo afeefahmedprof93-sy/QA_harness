@@ -22,7 +22,7 @@ flowchart TD
   Template["Tracker + Findings Templates\ntemplates/"]
   Tracker["REQ-ID-QA-Tracker.xlsx"]
   Findings["REQ-ID-findings.md"]
-  Automation["Automation Repo\nautomation-repo/"]
+  Automation["Automation Folder\nautomation-repo/"]
   Quality["Validation + Quality Checks"]
 
   User --> Agent
@@ -48,8 +48,8 @@ flowchart TD
 | Workflow | `workflows/loop-engineering.md` | Defines maker-reviewer loops for requirement analysis, test design, bug verification, and automation review. |
 | Skills | `skills/` | Phase-specific instructions for tracker creation, execution/findings, and automation scripting. |
 | Templates | `templates/` | Reusable Excel tracker and findings templates. |
-| Requirement output | `output/REQ-ID/` | Holds the tracker, findings, and evidence for a requirement. |
-| Automation repo | `automation-repo/` | Nested Playwright TypeScript codebase for regression automation. |
+| Requirement output | `output/REQ-ID/` | Holds the tracker, findings, and optional supporting evidence for a requirement. |
+| Automation folder | `automation-repo/` | Playwright TypeScript codebase for regression automation inside the parent repository. |
 
 ## Requirement Lifecycle
 
@@ -83,7 +83,9 @@ qa-agent-system/output/REQ-ID/
 └── evidence/
 ```
 
-Automation belongs in the shared nested repo:
+`evidence/` is optional supporting storage for screenshots, traces, videos, or downloads. It is not a separate report; reference evidence from the tracker or `REQ-ID-findings.md`.
+
+Automation belongs in the shared automation folder:
 
 ```text
 qa-agent-system/automation-repo/
@@ -150,28 +152,28 @@ Expected ID formats:
 
 | Gate | Rule |
 |---|---|
-| Before execution | Workbook or selected test rows must be approved. |
+| Before execution | Row-level approval is authoritative; workbook approval means all rows are approved, and chat approval must be recorded in selected rows before execution. |
 | Before automation | Test cases must be approved or explicitly selected for regression automation. |
 | Before push or merge | Automation code must pass review and stop for user code review. |
 
 ## Branch Boundary
 
-Branching applies only to the nested automation code repo:
+Automation branches are parent-repository branches, but their changes should be limited to automation code plus required tracker/findings updates:
 
 ```text
 qa-agent-system/automation-repo/
 ```
 
-For each requirement, create the branch from inside that directory:
+For each requirement, create the branch while working from inside that directory:
 
 ```bash
-cd /Users/afeefahmed/Documents/MCP_practice/qa-agent-system/automation-repo
+cd qa-agent-system/automation-repo
 git checkout main
 git pull
 git checkout -b codex/REQ-ID-automation
 ```
 
-Do not treat the parent QA system folder as the automation branch boundary.
+Do not describe `automation-repo/` as an independent Git repository unless it has its own `.git` directory.
 
 ## Quality Gates
 
@@ -191,7 +193,7 @@ npm run quality
 The automation quality command runs:
 
 - TypeScript validation
-- Dependency-free automation lint checks
+- Repo lint, ESLint, and Prettier format checks
 - Playwright test listing/report configuration sanity checks
 
 Requirement suites can be run individually:
@@ -208,4 +210,4 @@ npm run test:products
 - Keep findings concise and evidence-backed.
 - Keep automation reusable through page objects, fixtures, and test data factories.
 - Add validation scripts before adding more documents.
-- Keep branches scoped to `automation-repo/` so QA process files and automation code do not blur ownership.
+- Keep automation branches scoped to `automation-repo/` plus required tracker/findings updates so QA process files and automation code do not blur ownership.

@@ -26,9 +26,11 @@ Expected output:
 
 Approve by either:
 
-- Setting workbook `Approval Status` to `Approved`
 - Setting selected test rows to `Approved`
+- Setting workbook `Approval Status` to `Approved`, which means all test rows are approved
 - Telling the agent: `The test cases for REQ-ID are approved.`
+
+Row-level approval is authoritative. Chat approval must be recorded in the relevant tracker rows before execution, and rows not marked `Approved` must not be executed.
 
 ## Execute Approved Tests
 
@@ -61,6 +63,7 @@ Expected output:
 - Tracker automation columns updated
 - Automation review checklist completed
 - No push or merge before user approval
+- Any mandatory validation that cannot run is recorded as a blocker instead of treated as passed
 
 ## Combined Execute And Automate
 

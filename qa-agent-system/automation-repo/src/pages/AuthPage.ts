@@ -208,10 +208,6 @@ export class AuthPage extends BasePage {
     }
 
     await this.page.goto('/delete_account', { waitUntil: 'domcontentloaded' });
-    if (!(await this.accountDeletedHeading.isVisible({ timeout: 5000 }).catch(() => false))) {
-      return;
-    }
-
     await expect(this.accountDeletedHeading).toContainText('Account Deleted!', {
       ignoreCase: true,
     });

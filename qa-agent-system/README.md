@@ -12,7 +12,7 @@ For each requirement, track only three things:
 |---|---|
 | `REQ-ID-QA-Tracker.xlsx` | Requirement, test cases, approval status, run status, automation status, finding links |
 | `REQ-ID-findings.md` | Bugs, observations, blockers, and risks |
-| `qa-agent-system/automation-repo/` | Shared runnable Playwright automation repo |
+| `qa-agent-system/automation-repo/` | Shared runnable Playwright automation folder inside this repository |
 
 The reusable instructions live in `qa-agent-system/skills/`. These files guide how the agent designs tests, executes them, reports findings, and writes automation. They are not per-requirement tracking files.
 
@@ -78,8 +78,11 @@ Before test cases are finalized, the agent runs the requirement-analysis loop an
 
 Approve by either:
 
-- Setting `Approval Status` to `Approved` in the workbook, or
+- Setting all intended test rows to `Approval Status = Approved`, or
+- Setting workbook `Approval Status` to `Approved`, which means every test row is approved, or
 - Telling the agent: `The test cases are approved.`
+
+Row-level approval is authoritative for execution. If approval is given in chat, the agent must record it in the relevant test rows before executing. Rows left `Pending Review` or `Changes Requested` must not be executed.
 
 ### Step 3: Execute And Automate
 
@@ -104,13 +107,13 @@ If bugs are found, the agent runs one reviewer verification pass before finalizi
 
 After automation is generated, the agent runs one code-review loop and stops for your review before push or merge.
 
-For new requirements, automation should be created on a branch:
+For new requirements, create a parent-repository branch:
 
 ```text
 codex/REQ-ID-automation
 ```
 
-The agent should not push or merge until you approve the code.
+Keep the branch changes limited to `qa-agent-system/automation-repo/` plus the required tracker and findings updates. The agent should not push or merge until you approve the code.
 
 ## Tracker Template
 
@@ -147,7 +150,7 @@ qa-agent-system/automation-repo/
 Common commands:
 
 ```bash
-cd /Users/afeefahmed/Documents/MCP_practice/qa-agent-system/automation-repo
+cd qa-agent-system/automation-repo
 npm install
 npx playwright install chromium
 npm run quality
@@ -161,6 +164,8 @@ git checkout main
 git pull
 git checkout -b codex/REQ-ID-automation
 ```
+
+`qa-agent-system/output/REQ-ID/evidence/` may be used for supporting screenshots, traces, videos, or downloads. It is not a separate report; reference evidence from the tracker or `REQ-ID-findings.md`.
 
 Run one requirement suite by ID:
 

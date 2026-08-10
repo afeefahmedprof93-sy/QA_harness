@@ -122,13 +122,13 @@ Canonical automation repo:
 
 For every new requirement:
 
-1. From inside `qa-agent-system/automation-repo/`, create a new branch from that nested repo's main branch.
+1. From inside `qa-agent-system/automation-repo/`, create a new parent-repository branch from `main`.
 2. Use branch name format: `codex/REQ-ID-automation`.
-3. Add or update automation inside `qa-agent-system/automation-repo/`.
+3. Add or update automation inside `qa-agent-system/automation-repo/`; only required tracker/findings updates may be outside that folder.
 4. Keep test titles linked to tracker test case IDs.
 5. Update the tracker `Automation File` with paths under `qa-agent-system/automation-repo/`.
-6. Run `npm run quality` when dependencies are available.
-7. Run TypeScript validation, dependency-free automation lint checks, Playwright test discovery, and relevant Playwright tests when possible.
+6. Run `npm run quality`.
+7. Run TypeScript validation, repo lint, ESLint, Prettier format checks, Playwright test discovery, and relevant Playwright tests.
 8. Inspect the HTML report with `npm run test:report` after test execution when a report is available.
 9. Use one reviewer pass for script quality.
 10. Stop for user code review before pushing or merging.
@@ -143,8 +143,9 @@ Reviewer agent must check:
 - Assertions validate business-visible outcomes
 - Test IDs match the tracker
 - Evidence settings are configured
-- Branch contains only related automation changes
+- Branch contains only related automation changes plus required tracker/findings updates
 - `npm run quality` passes or any failure is explained
+- Mandatory checks pass or produce recorded blockers; skipped checks are not passed checks
 
 Loop behavior:
 
@@ -159,11 +160,12 @@ The agent must stop for user approval at these points:
 - After test-case loop, before execution
 - After automation review, before push or merge
 
-Approval sources:
+Approval rules:
 
-- Tracker `Approval Status = Approved`
-- Row-level test case `Approval Status = Approved`
-- Explicit user message approving the test cases or automation
+- Row-level test case `Approval Status = Approved` is authoritative for execution.
+- Workbook `Approval Status = Approved` means all test rows are approved.
+- Explicit user approval in chat must be written to the selected tracker rows before execution.
+- Rows left `Pending Review` or `Changes Requested` must not be executed.
 
 ## Artifact Rules
 

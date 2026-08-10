@@ -22,7 +22,7 @@ For each requirement, create only:
 3. Automation scripts in the shared repo: `qa-agent-system/automation-repo/`
    - Runnable Playwright scripts
    - Page objects, fixtures, and test data shared across requirements
-   - Requirement branches using `codex/REQ-ID-automation` inside the nested automation repo only
+   - Requirement branches using `codex/REQ-ID-automation` in the parent repository, with automation changes limited to `qa-agent-system/automation-repo/`
 
 Do not create separate requirement intake, CSV, traceability, approval-state, validation, or run-report files unless explicitly requested.
 
@@ -49,7 +49,7 @@ Ask the user concise questions when ambiguity blocks good requirement analysis o
 4. Create or update the Excel tracker from `qa-agent-system/templates/QA-Requirement-Tracker-Template.xlsx`.
 5. Add review-ready test cases into the tracker.
 6. Run the test-case generation loop from `qa-agent-system/workflows/loop-engineering.md`.
-7. Stop until the workbook `Approval Status` is `Approved` or the user explicitly says the test cases are approved.
+7. Stop until the intended test rows have `Approval Status = Approved`; workbook approval means all rows are approved, and chat approval must be recorded in the relevant rows.
 8. Use `qa-agent-system/skills/execution-and-findings.md` to execute approved tests and update findings.
 9. If bugs are found, run the one-pass bug verification loop before finalizing findings.
 10. Use `qa-agent-system/skills/automation-scripting.md` to create or update automation scripts in `qa-agent-system/automation-repo/`.
@@ -69,7 +69,7 @@ Use stable IDs:
 - Test case IDs: `TC-MODULE-001`
 - Finding IDs: `BUG-001`, `OBS-001`, `BLK-001`, `RISK-001`, or module-qualified forms such as `OBS-AUTH-001`
 
-Validate trackers when practical:
+Validate trackers before approval, after execution updates, and after automation status updates. If validation cannot run, record a blocker in the findings file and do not treat the gate as passed:
 
 ```bash
 node qa-agent-system/scripts/validate-tracker.mjs qa-agent-system/output/REQ-ID/REQ-ID-QA-Tracker.xlsx
@@ -87,8 +87,8 @@ The skills are reusable instructions. They should not create extra tracking arti
 ## Approval Gate
 
 - Before approval: only analyze and design test cases in the tracker.
-- After approval: execute approved test rows, update statuses, report findings, and automate.
-- If the user approves in chat, also update the workbook-level approval status and the selected test-case approval statuses.
+- After approval: execute only approved test rows, update statuses, report findings, and automate.
+- If the user approves in chat, update the selected test-case approval statuses before execution; update workbook-level approval only when all rows are approved.
 - Before push or merge: stop for user code review after the automation reviewer pass.
 
 ## Working Style
@@ -100,7 +100,7 @@ The skills are reusable instructions. They should not create extra tracking arti
 
 ## Automation Quality Gates
 
-Run these from inside `qa-agent-system/automation-repo/` after automation changes when dependencies and browser runtime are available:
+Run these from inside `qa-agent-system/automation-repo/` after automation changes:
 
 ```bash
 npm run quality
@@ -108,4 +108,4 @@ npm run test:<module>
 npm run test:report
 ```
 
-`npm run quality` includes TypeScript validation, dependency-free automation lint checks, and Playwright test discovery. Requirement branches are created only from inside `qa-agent-system/automation-repo/`, not from the parent QA system directory.
+Mandatory checks must either pass or produce a recorded blocker in `REQ-ID-findings.md`. Skipped checks are not passed checks. Automation must not be marked `Verified` unless the relevant automation executed successfully. `npm run quality` includes dependency checks, TypeScript validation, repo lint, ESLint, Prettier format checks, and Playwright test discovery.

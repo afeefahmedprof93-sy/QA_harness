@@ -4,7 +4,7 @@ Use this skill after approved tests are executed or selected for regression auto
 
 ## Goal
 
-Create maintainable Playwright TypeScript automation in the shared automation repo:
+Create maintainable Playwright TypeScript automation in the shared automation folder:
 
 `qa-agent-system/automation-repo/`
 
@@ -14,7 +14,7 @@ For every new requirement, create a requirement branch before scripting:
 
 `codex/REQ-ID-automation`
 
-Create that branch from inside `qa-agent-system/automation-repo/` only.
+Create that parent-repository branch while working from inside `qa-agent-system/automation-repo/`. Keep changes limited to `qa-agent-system/automation-repo/` plus required tracker and findings updates.
 
 ## Reference Framework
 
@@ -36,14 +36,14 @@ Key conventions:
 
 ## Required Actions
 
-1. From inside `qa-agent-system/automation-repo/`, start from the automation repo main branch and create `codex/REQ-ID-automation`.
+1. From inside `qa-agent-system/automation-repo/`, start from the parent repository main branch and create `codex/REQ-ID-automation`.
 2. Create or update scripts under `qa-agent-system/automation-repo/`.
 3. Keep selectors in page objects when reused.
 4. Use Playwright assertions for business-visible outcomes.
 5. Avoid arbitrary sleeps.
 6. Keep tests deterministic and parallel-safe.
-7. Run `npm run quality` when dependencies are available.
-8. Run the relevant Playwright tests when browser/runtime access is available.
+7. Run `npm run quality`.
+8. Run the relevant Playwright tests.
 9. Inspect the HTML report with `npm run test:report` after test execution when a report is available.
 10. Run one automation reviewer pass from `qa-agent-system/workflows/loop-engineering.md`.
 11. Apply valid review feedback.
@@ -51,7 +51,8 @@ Key conventions:
    - `Automation Status`
    - `Automation Result`
    - `Automation File`
-13. Stop for user code review before pushing or merging.
+13. If any mandatory check cannot run, record a blocker in `REQ-ID-findings.md`; skipped checks are not passed checks.
+14. Stop for user code review before pushing or merging.
 
 ## Quality Commands
 
@@ -68,7 +69,10 @@ npm run test:report
 - `npm run check:deps`
 - `npm run typecheck`
 - `npm run lint`
+- `npm run format:check`
 - `npm run test:list`
+
+Automation must not be marked `Verified` unless the relevant Playwright automation executed successfully.
 
 ## Automation Review Rules
 
