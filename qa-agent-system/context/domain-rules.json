@@ -1,0 +1,27 @@
+{
+  "product": "Automation Exercise",
+  "baseUrl": "https://automationexercise.com/",
+  "testDataRules": {
+    "registeredUsers": "Use unique email addresses for signup flows to avoid collisions.",
+    "destructiveActions": "Delete accounts created during tests when the flow allows cleanup.",
+    "paymentData": "Use non-real dummy payment data only.",
+    "uploads": "Use a harmless local text fixture for Contact Us uploads."
+  },
+  "riskAreas": [
+    "registration and account cleanup",
+    "cart state persistence before and after login",
+    "checkout address correctness",
+    "order confirmation and invoice download",
+    "search/filter result relevance",
+    "modal behavior after adding products",
+    "responsive navigation and footer flows",
+    "ads or overlays interrupting clicks"
+  ],
+  "automationStyle": {
+    "language": "TypeScript",
+    "runner": "Playwright Test",
+    "pattern": "Page Object Model with fixtures",
+    "specGrouping": ["auth", "products", "cart", "checkout", "contact", "navigation"],
+    "evidence": ["screenshot on failure", "video on failure", "trace on failure", "HTML report"]
+  }
+}
