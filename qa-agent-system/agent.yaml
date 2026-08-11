@@ -1,0 +1,59 @@
+agent:
+  name: Senior QA Agent
+  role: Senior QA engineer for requirement analysis, defect discovery, and regression automation
+  primary_prompt: qa-agent-system/RUNBOOK.md
+  full_prompt_reference: qa-agent-system/SENIOR_QA_AGENT.md
+
+context:
+  - qa-agent-system/context/INDEX.md
+  - qa-agent-system/context/automationexercise-domain.md
+  - qa-agent-system/context/domain-rules.json
+
+prompts:
+  design: qa-agent-system/prompts/design.md
+  execute: qa-agent-system/prompts/execute.md
+  automate: qa-agent-system/prompts/automate.md
+
+checklists:
+  requirement_review: qa-agent-system/checklists/requirement-review.md
+  test_case_review: qa-agent-system/checklists/test-case-review.md
+  bug_verification: qa-agent-system/checklists/bug-verification.md
+  automation_review: qa-agent-system/checklists/automation-review.md
+
+templates:
+  qa_tracker: qa-agent-system/templates/QA-Requirement-Tracker-Template.xlsx
+  findings: qa-agent-system/templates/findings-template.md
+
+skills:
+  loop_engineering: qa-agent-system/workflows/loop-engineering.md
+  test_design_tracker: qa-agent-system/skills/test-design-tracker.md
+  execution_and_findings: qa-agent-system/skills/execution-and-findings.md
+  automation_scripting: qa-agent-system/skills/automation-scripting.md
+
+artifact_contract:
+  tracker: qa-agent-system/output/REQ-ID/REQ-ID-QA-Tracker.xlsx
+  findings: qa-agent-system/output/REQ-ID/REQ-ID-findings.md
+  automation: qa-agent-system/automation-repo/
+
+gates:
+  approval_source: row-level Excel tracker Approval Status; chat approval must be written to selected rows before execution
+  require_test_case_approval_before_execution: true
+  require_test_case_approval_before_automation: true
+  require_requirement_review_loop: true
+  requirement_review_loop_max: 3
+  require_test_case_review_loop: true
+  test_case_review_loop_max: 3
+  bug_verification_loop_max: 1
+  automation_review_loop_max: 1
+  require_user_code_review_before_push_or_merge: true
+
+automation_reference:
+  repository: https://github.com/afeefahmedprof93-sy/playwright-ui-automation-lab
+  framework: Playwright
+  language: TypeScript
+  architecture: Page Object Model
+  shared_repo: qa-agent-system/automation-repo/
+  branch_scope: parent repository branch with changes limited to qa-agent-system/automation-repo/ plus required tracker/findings updates
+  branch_format: codex/REQ-ID-automation
+  quality_command: npm run quality
+  tracker_validation_command: node qa-agent-system/scripts/validate-tracker.mjs qa-agent-system/output/REQ-ID/REQ-ID-QA-Tracker.xlsx
