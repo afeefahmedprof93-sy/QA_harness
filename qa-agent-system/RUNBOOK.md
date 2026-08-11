@@ -44,7 +44,8 @@ Execute:
 Automate:
   Use prompts/automate.md
   Preserve automation-repo structure and framework conventions
-  Branch inside automation-repo only
+  Create parent-repository branch codex/REQ-ID-automation
+  Limit changes to automation-repo plus required tracker/findings updates
   Add/update Playwright code
   Run npm run quality and targeted tests
   Use checklists/automation-review.md

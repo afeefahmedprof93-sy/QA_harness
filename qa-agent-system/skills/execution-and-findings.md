@@ -20,7 +20,7 @@ Execute approved tests, update the same Excel tracker, and record findings in on
 ## Required Actions
 
 1. If the user approved in chat, update each selected test row `Approval Status` to `Approved`; set workbook `Approval Status` to `Approved` only when all rows are approved.
-2. Execute only approved tests unless the user explicitly asks to execute all tests.
+2. Execute only rows whose `Approval Status` is `Approved`. If the user asks to execute all tests, first record that approval by setting all applicable rows to `Approved`.
 3. Update each test row:
    - `Actual Result`
    - `Run Status`: `Pass`, `Fail`, `Blocked`, or `Not Run`

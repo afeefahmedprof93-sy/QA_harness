@@ -196,8 +196,13 @@ for (const [offset, row] of rows.entries()) {
   if (automationResult === 'Verified' && automationStatus !== 'Verified') {
     errors.push(`Row ${rowNumber}: Automation Result Verified requires Automation Status Verified.`);
   }
-  if (automationResult === 'Blocked' && !automationFile) {
-    errors.push(`Row ${rowNumber}: blocked automation results require an Automation File or blocker details in findings.`);
+  if (
+    automationResult === 'Blocked' &&
+    (findingType !== 'Blocker' || !findingId)
+  ) {
+    errors.push(
+      `Row ${rowNumber}: blocked automation results require Finding Type Blocker and a Finding ID.`,
+    );
   }
   if (automationFile) {
     const automationPath = path.resolve(repoRoot, automationFile);
